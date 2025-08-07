@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Geografia Populacional</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      text-align: center;
+    }
+    .question {
+      margin: 1rem 0;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #e0e0e0;
+      cursor: pointer;
+    }
+    .answers button:hover {
+      background-color: #cfd8dc;
+    }
+    #result {
+      text-align: center;
+      margin-top: 1rem;
+    }
+    #start-btn, #restart-btn {
+      display: block;
+      margin: 2rem auto 0;
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #2196f3;
+      color: white;
+      cursor: pointer;
+    }
+    #start-btn:hover, #restart-btn:hover {
+      background-color: #1976d2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="quiz-container">
+    <h1>Quiz de Geografia Populacional</h1>
+    <div id="quiz">
+      <div class="question" id="question"></div>
+      <div class="answers" id="answers"></div>
+      <div id="result"></div>
+      <button id="restart-btn" style="display:none">Reiniciar</button>
+    </div>
+    <button id="start-btn">Começar</button>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "O que é população absoluta?", a: "Total de habitantes de uma região.", o: ["Total de nascimentos por ano.", "Área ocupada por habitantes.", "Distribuição da população."] },
+      { q: "O que é densidade demográfica?", a: "Média de hab/km²; onde é alta, é considerada povoada.", o: ["Total de habitantes da região.", "Número de nascimentos por ano.", "População total dividida pelo número de cidades."] },
+      { q: "O que é taxa de natalidade?", a: "Relação entre nascidos vivos anuais e a população total.", o: ["Quantidade de crianças nas escolas.", "Número de mulheres férteis.", "Nascimentos por área urbana."] },
+      { q: "O que é taxa de mortalidade?", a: "Relação entre óbitos ao longo do ano e a população.", o: ["Número de mortes por acidentes.", "Óbitos em hospitais.", "Mortalidade por mil habitantes."] },
+      { q: "O que é crescimento vegetativo?", a: "Diferença entre as taxas de natalidade e mortalidade.", o: ["Crescimento da população por migração.", "Aumento da densidade demográfica.", "Diferença entre migração e natalidade."] },
+      { q: "O que é superpopulamento?", a: "Descompasso entre condições socioeconômicas e a área ocupada.", o: ["População acima de 1 milhão.", "Alta densidade demográfica.", "Muitas pessoas por cidade."] },
+      { q: "O que é mortalidade infantil?", a: "Número de crianças de 0 a 1 ano que morrem a cada 1000 nascidos vivos.", o: ["Óbitos por doenças infecciosas.", "Mortalidade até os 5 anos.", "Morte de crianças em áreas pobres."] },
+      { q: "O que é expectativa de vida?", a: "Média de anos que uma população vive.", o: ["Idade média ao casar.", "Tempo de vida útil.", "Idade média de aposentadoria."] },
+      { q: "O que é taxa de fecundidade?", a: "Número médio de filhos por mulher ao longo da vida reprodutiva.", o: ["Filhos nascidos por ano.", "Total de nascimentos na população.", "Número de mulheres grávidas."] },
+      { q: "O que é o índice de Gini?", a: "Mede a desigualdade na distribuição de renda ou riqueza.", o: ["Indicador de pobreza extrema.", "Renda média da população.", "PIB per capita."] },
+      { q: "O que é o IDH?", a: "Índice que mede o desenvolvimento com base em renda, educação e saúde.", o: ["Índice apenas de renda.", "Ranking de países mais ricos.", "Taxa de alfabetização."] },
+      { q: "A população brasileira é igualmente distribuída?", a: "Não, é desigual.", o: ["Sim, é uniforme.", "Depende da densidade.", "Só nas capitais é igual."] },
+      { q: "O que causa a desigualdade populacional?", a: "Colonização, ciclos econômicos, migração e fatores socioeconômicos.", o: ["Apenas o clima.", "Densidade das regiões.", "Crescimento populacional."] },
+      { q: "O que ocorreu após o fim da escravidão?", a: "População formada por ex-escravizados e minoria branca, com desigualdade.", o: ["Distribuição igual de terras.", "Igualdade de direitos imediata.", "Fim da desigualdade racial."] },
+      { q: "O que aumentou a desigualdade no Brasil?", a: "Imigração + migração interna + crescimento populacional.", o: ["Somente imigração.", "Reformas trabalhistas.", "Falta de políticas públicas."] },
+      { q: "O que é transição demográfica?", a: "Teoria que analisa a evolução populacional com base no tempo e território.", o: ["A mudança entre zonas urbanas e rurais.", "Transição da agricultura para indústria.", "Migração de jovens para cidades."] },
+      { q: "O que marca a Fase 1 da transição?", a: "Alta natalidade e mortalidade; crescimento lento.", o: ["Alta expectativa de vida.", "Queda na fecundidade.", "População envelhecida."] },
+      { q: "O que caracteriza a Fase 2?", a: "Queda da mortalidade e alta natalidade; crescimento acelerado.", o: ["Queda da natalidade.", "Estabilidade populacional.", "Aumento da mortalidade."] },
+      { q: "O que ocorre na Fase 3?", a: "Queda nas taxas de natalidade e mortalidade; fecundidade baixa.", o: ["Alta mortalidade infantil.", "Crescimento vegetativo alto.", "Migração em massa."] },
+      { q: "Como é a Fase 4?", a: "Baixas taxas de natalidade e mortalidade; crescimento estabilizado.", o: ["Alta natalidade.", "Explosão demográfica.", "Alta densidade."] },
+      { q: "Qual consequência da Fase 4?", a: "Envelhecimento populacional.", o: ["Crescimento da juventude.", "Aumento da natalidade.", "Expansão urbana."] },
+      { q: "O que é uma pirâmide etária?", a: "Gráfico que representa a população por idade e sexo.", o: ["Mapa de densidade.", "Tabela de crescimento.", "Indicador de expectativa de vida."] },
+      { q: "Como é uma pirâmide jovem?", a: "Base larga e topo estreito.", o: ["Topo largo e base estreita.", "Formato retangular.", "Base igual ao topo."] },
+      { q: "Como é uma pirâmide envelhecida?", a: "Base estreita e topo largo.", o: ["Base larga e topo estreito.", "Formato em sino.", "Base igual ao meio."] },
+      { q: "O que é uma pirâmide adulta?", a: "Base larga, mas natalidade em queda.", o: ["Base estreita e topo largo.", "Base estreita e natalidade alta.", "Formato triangular."] },
+      { q: "Como analisar uma pirâmide etária?", a: "Pela base (natalidade), topo (longevidade) e estrutura por idade.", o: ["Pelo número de habitantes.", "Pela expectativa de vida.", "Pelo formato visual."] },
+      { q: "O que é PEA?", a: "População que exerce funções remuneradas.", o: ["População aposentada.", "Pessoas com ensino superior.", "Apenas trabalhadores urbanos."] },
+      { q: "Quem é economicamente inativo?", a: "Pessoas que não trabalham ou desistiram de buscar emprego.", o: ["Apenas estudantes.", "Aposentados e crianças.", "Desempregados temporários."] },
+      { q: "Diferença entre trabalho formal e informal?", a: "Formal: com carteira e direitos. Informal: sem registro, fora da lei trabalhista.", o: ["Formal: urbano. Informal: rural.", "Formal: empresa. Informal: doméstico.", "Formal: qualificado. Informal: não qualificado."] },
+      { q: "Onde a maioria da população brasileira trabalha?", a: "No setor terciário (comércio e serviços).", o: ["Setor primário.", "Indústrias pesadas.", "Administração pública."] },
+    ];
+
+    const quizContainer = document.getElementById("quiz");
+    const questionEl = document.getElementById("question");
+    const answersEl = document.getElementById("answers");
+    const resultEl = document.getElementById("result");
+    const startBtn = document.getElementById("start-btn");
+    const restartBtn = document.getElementById("restart-btn");
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function showQuestion() {
+      const q = questions[currentQuestion];
+      questionEl.textContent = q.q;
+      answersEl.innerHTML = "";
+      const options = [...q.o, q.a];
+      shuffle(options);
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (opt === q.a) {
+            score++;
+          }
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            showQuestion();
+          } else {
+            showResult();
+          }
+        };
+        answersEl.appendChild(btn);
+      });
+    }
+
+    function showResult() {
+      questionEl.textContent = "Fim do Quiz!";
+      answersEl.innerHTML = "";
+      resultEl.textContent = `Você acertou ${score} de ${questions.length} perguntas.`;
+      restartBtn.style.display = "block";
+    }
+
+    startBtn.onclick = () => {
+      startBtn.style.display = "none";
+      restartBtn.style.display = "none";
+      currentQuestion = 0;
+      score = 0;
+      showQuestion();
+    };
+
+    restartBtn.onclick = () => {
+      restartBtn.style.display = "none";
+      resultEl.textContent = "";
+      currentQuestion = 0;
+      score = 0;
+      showQuestion();
+    };
+  </script>
+</body>
+</html>
